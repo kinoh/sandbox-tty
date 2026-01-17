@@ -110,6 +110,7 @@ Environment variables for manager:
 - `DB_PATH`: SQLite database path (default: ./data/sessions.db)
 - `RTTYS_HOST`: rttys hostname (default: rttys)
 - `RTTYS_PORT`: rttys port (default: 5912)
+- `RTTYS_USER_PORT`: rttys user HTTP port for `/devs` (default: 5913)
 - `RTTYS_TOKEN`: rttys shared token (default: shared-secret)
 - `MANAGER_URL`: Manager URL for notifications (default: http://manager:3000)
 - `CONTAINER_IMAGE`: Container image name (default: sandbox-rtty:latest)
