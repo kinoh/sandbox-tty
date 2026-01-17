@@ -17,6 +17,7 @@ services:
       - MANAGER_URL=http://manager:3000
       - CONTAINER_IMAGE=sandbox-rtty:latest
       - CONTAINER_USER=sandbox
+      - DOCKER_NETWORK=sandbox-network
       # - RTTYS_BASE_URL=https://example.com  # Set for absolute URLs
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
@@ -38,4 +39,5 @@ services:
 
 networks:
   sandbox-network:
+    name: sandbox-network
     driver: bridge

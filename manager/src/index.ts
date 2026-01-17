@@ -17,6 +17,7 @@ const config: Config = {
   managerUrl: process.env.MANAGER_URL || 'http://manager:3000',
   containerImage: process.env.CONTAINER_IMAGE || 'sandbox-rtty:latest',
   containerUser: process.env.CONTAINER_USER || 'sandbox',
+  containerNetwork: process.env.DOCKER_NETWORK || 'sandbox-network',
   rttyBaseUrl: process.env.RTTYS_BASE_URL
 };
 

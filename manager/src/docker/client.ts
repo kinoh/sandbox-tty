@@ -8,6 +8,7 @@ export interface ContainerConfig {
   rttyToken: string;
   managerUrl: string;
   user: string;
+  network?: string;
   memory: string;
   cpus: string;
   pidsLimit: number;
@@ -36,6 +37,7 @@ export class DockerClient {
         `MANAGER_URL=${config.managerUrl}`
       ],
       HostConfig: {
+        NetworkMode: config.network,
         Memory: this.parseMemory(config.memory),
         NanoCpus: this.parseCpus(config.cpus),
         PidsLimit: config.pidsLimit,

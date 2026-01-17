@@ -13,6 +13,7 @@ export interface Config {
   managerUrl: string;
   containerImage: string;
   containerUser: string;
+  containerNetwork: string;
   rttyBaseUrl?: string;
 }
 
@@ -87,6 +88,7 @@ export function createSessionsRouter(
             rttyToken: config.rttyToken,
             managerUrl: config.managerUrl,
             user: config.containerUser,
+            network: config.containerNetwork,
             memory: '1g',
             cpus: '1',
             pidsLimit: 1024
