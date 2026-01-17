@@ -16,6 +16,10 @@ export default defineConfig({
       '/assets': {
         target: 'http://localhost:5913',
         changeOrigin: true
+      },
+      '/connect': {
+        target: 'ws://localhost:5913',
+        changeOrigin: true
       }
     }
   }
