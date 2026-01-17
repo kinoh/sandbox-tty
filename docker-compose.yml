@@ -1,0 +1,41 @@
+version: '3.8'
+
+services:
+  manager:
+    build:
+      context: ./manager
+      dockerfile: Dockerfile
+    container_name: sandbox-manager
+    ports:
+      - "3000:3000"
+    environment:
+      - PORT=3000
+      - DB_PATH=/data/sessions.db
+      - RTTYS_HOST=rttys
+      - RTTYS_PORT=5912
+      - RTTYS_TOKEN=shared-secret
+      - MANAGER_URL=http://manager:3000
+      - CONTAINER_IMAGE=sandbox-rtty:latest
+      - CONTAINER_USER=sandbox
+      # - RTTYS_BASE_URL=https://example.com  # Set for absolute URLs
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - ./data:/data
+    restart: unless-stopped
+    networks:
+      - sandbox-network
+
+  rttys:
+    image: zhaojh329/rttys:latest
+    container_name: sandbox-rttys
+    ports:
+      - "5912:5912"
+      - "5913:5913"
+    command: run -p 5912 -t 5913 -token shared-secret
+    restart: unless-stopped
+    networks:
+      - sandbox-network
+
+networks:
+  sandbox-network:
+    driver: bridge
