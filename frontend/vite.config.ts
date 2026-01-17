@@ -1,6 +1,9 @@
 import { defineConfig } from 'vite';
 
 export default defineConfig({
+  build: {
+    assetsDir: 'ui-assets'
+  },
   server: {
     proxy: {
       '/api': {
