@@ -3,8 +3,8 @@ version: '3.8'
 services:
   rtty-image:
     build:
-      context: ./container-image
-      dockerfile: Dockerfile
+      context: .
+      dockerfile: container-image/Dockerfile
     image: sandbox-rtty:latest
     command: ["true"]
     restart: "no"
