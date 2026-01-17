@@ -1,16 +1,38 @@
-FROM ubuntu:22.04
+FROM ubuntu:22.04 AS builder
 
-# Install dependencies
+# Install build dependencies
 RUN apt-get update && \
     apt-get install -y \
     curl \
-    ca-certificates \
-    login \
+    git \
+    gcc \
+    make \
+    cmake \
+    libssl-dev \
+    libev-dev \
     && rm -rf /var/lib/apt/lists/*
 
-# Install rtty client
-RUN curl -Lso /usr/local/bin/rtty https://github.com/zhaojh329/rtty/releases/download/v8.1.4/rtty-linux-$(uname -m) && \
-    chmod +x /usr/local/bin/rtty
+# Build rtty from source
+RUN git clone --depth 1 --branch v9.0.4 --recurse-submodules https://github.com/zhaojh329/rtty.git /tmp/rtty && \
+    cd /tmp/rtty && \
+    mkdir build && cd build && \
+    cmake .. && \
+    make
+
+FROM ubuntu:22.04
+
+# Install runtime dependencies
+RUN apt-get update && \
+    apt-get install -y \
+    ca-certificates \
+    login \
+    libssl3 \
+    libev4 \
+    && rm -rf /var/lib/apt/lists/*
+
+# Copy rtty binary from builder
+COPY --from=builder /tmp/rtty/build/src/rtty /usr/local/bin/rtty
+RUN chmod +x /usr/local/bin/rtty
 
 # Create sandbox user
 RUN useradd -m -s /bin/bash sandbox

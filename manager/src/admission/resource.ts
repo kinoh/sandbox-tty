@@ -50,12 +50,12 @@ export class ResourceAdmission {
     // Check CPU admission
     const cpuUsage = await this.getCpuUsage();
     const totalCpuUsage = cpuUsage.usage + cpuCores;
-    const cpuLimit = cpuUsage.cores * 1.5;
+    const cpuThreshold = cpuUsage.cores * 1.5;
 
-    if (totalCpuUsage > cpuLimit) {
+    if (totalCpuUsage > cpuThreshold) {
       return {
         allowed: false,
-        reason: `CPU usage exceeded: ${totalCpuUsage} > ${cpuLimit}`
+        reason: `CPU usage exceeded: ${totalCpuUsage} > ${cpuThreshold}`
       };
     }
 
