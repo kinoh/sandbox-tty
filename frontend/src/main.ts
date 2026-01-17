@@ -101,14 +101,28 @@ function escapeHtml(text: string): string {
 async function renderSessions(): Promise<void> {
   try {
     const sessions = await fetchSessions();
+    const orderedSessions = [...sessions].sort((a, b) => {
+      if (a.status !== b.status) {
+        return a.status === 'running' ? -1 : 1;
+      }
+
+      const createdA = Date.parse(a.created_at);
+      const createdB = Date.parse(b.created_at);
+
+      if (createdA !== createdB) {
+        return createdB - createdA;
+      }
+
+      return a.id.localeCompare(b.id);
+    });
     const listEl = document.getElementById('session-list')!;
 
-    if (sessions.length === 0) {
+    if (orderedSessions.length === 0) {
       listEl.innerHTML = '<p style="color: #666;">No sessions yet. Create one to get started.</p>';
       return;
     }
 
-    listEl.innerHTML = sessions.map(renderSession).join('');
+    listEl.innerHTML = orderedSessions.map(renderSession).join('');
   } catch (error) {
     showError(error instanceof Error ? error.message : 'Failed to load sessions');
   }
