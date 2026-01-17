@@ -7,21 +7,19 @@ On-demand container shell access via rttys.
 - **Manager**: API service that creates/stops containers and stores metadata (TypeScript/Express)
 - **rttys**: Terminal proxy service
 - **login-wrapper**: Notifies manager on login/logout events
-- **Frontend**: Web UI for managing sessions
+- **Frontend**: Web UI served by Nginx with proxy to manager/rttys
 
 ## Setup
-
-### Build container image
-
-```bash
-docker build -t sandbox-rtty:latest -f container-image/Dockerfile .
-```
 
 ### Start services
 
 ```bash
-docker-compose up -d
+docker compose up -d
 ```
+
+Frontend will be available at http://localhost:8080
+
+## Development
 
 ### Install manager dependencies
 
@@ -36,8 +34,6 @@ npm install
 cd frontend
 npm install
 ```
-
-## Development
 
 ### Run manager in development mode
 
