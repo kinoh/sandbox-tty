@@ -11,13 +11,13 @@ if [[ -z "$DEVID" || -z "$MANAGER_URL" ]]; then
 fi
 
 # Notify login
-curl -sf -X POST "$MANAGER_URL/events/login" \
+curl -sf -o /dev/null -X POST "$MANAGER_URL/events/login" \
   -H "Content-Type: application/json" \
   -d "{\"devid\":\"$DEVID\"}" || true
 
 # Function to notify logout
 notify_logout() {
-  curl -sf -X POST "$MANAGER_URL/events/logout" \
+  curl -sf -o /dev/null -X POST "$MANAGER_URL/events/logout" \
     -H "Content-Type: application/json" \
     -d "{\"devid\":\"$DEVID\"}" || true
 }
