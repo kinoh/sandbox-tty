@@ -1,6 +1,16 @@
 version: '3.8'
 
 services:
+  rtty-image:
+    build:
+      context: ./container-image
+      dockerfile: Dockerfile
+    image: sandbox-rtty:latest
+    command: ["true"]
+    restart: "no"
+    networks:
+      - sandbox-network
+
   manager:
     build:
       context: ./manager
@@ -34,6 +44,20 @@ services:
       - "5912:5912"
       - "5913:5913"
     command: --addr-dev :5912 --addr-user :5913 --token shared-secret
+    restart: unless-stopped
+    networks:
+      - sandbox-network
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: sandbox-frontend
+    ports:
+      - "8080:80"
+    depends_on:
+      - manager
+      - rttys
     restart: unless-stopped
     networks:
       - sandbox-network
