@@ -13,6 +13,7 @@ services:
       - DB_PATH=/data/sessions.db
       - RTTYS_HOST=rttys
       - RTTYS_PORT=5912
+      - RTTYS_USER_PORT=5913
       - RTTYS_TOKEN=shared-secret
       - MANAGER_URL=http://manager:3000
       - CONTAINER_IMAGE=sandbox-rtty:latest

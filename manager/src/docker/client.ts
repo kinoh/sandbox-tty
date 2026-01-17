@@ -52,8 +52,21 @@ export class DockerClient {
 
   async stopContainer(containerId: string): Promise<void> {
     const container = this.docker.getContainer(containerId);
-    await container.stop();
-    await container.remove();
+    try {
+      await container.stop();
+    } catch (error) {
+      if (!this.isIgnorableStopError(error)) {
+        throw error;
+      }
+    }
+
+    try {
+      await container.remove();
+    } catch (error) {
+      if (!this.isIgnorableStopError(error)) {
+        throw error;
+      }
+    }
   }
 
   async getContainerStats(containerId: string): Promise<any> {
@@ -84,5 +97,10 @@ export class DockerClient {
 
   private parseCpus(cpus: string): number {
     return parseFloat(cpus) * 1e9;
+  }
+
+  private isIgnorableStopError(error: unknown): boolean {
+    const statusCode = (error as { statusCode?: number }).statusCode;
+    return statusCode === 304 || statusCode === 404;
   }
 }

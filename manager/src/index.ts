@@ -9,6 +9,7 @@ import { createEventsRouter } from './api/events.js';
 
 const PORT = parseInt(process.env.PORT || '3000');
 const DB_PATH = process.env.DB_PATH || './data/sessions.db';
+const RTTYS_USER_PORT = parseInt(process.env.RTTYS_USER_PORT || '5913');
 
 const config: Config = {
   rttyHost: process.env.RTTYS_HOST || 'rttys',
@@ -40,7 +41,7 @@ async function main() {
   });
 
   // Start cleanup job
-  const cleanupJob = new CleanupJob(sessionRepo, dockerClient, 1);
+  const cleanupJob = new CleanupJob(sessionRepo, dockerClient, 1, config.rttyHost, RTTYS_USER_PORT);
   cleanupJob.start();
 
   // Graceful shutdown
