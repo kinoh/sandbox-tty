@@ -1,5 +1,5 @@
 import Database from 'better-sqlite3';
-import { Session } from './schema.js';
+import { Session, SessionStatus } from './schema.js';
 
 export class SessionRepository {
   constructor(private db: Database.Database) {}
@@ -37,23 +37,46 @@ export class SessionRepository {
     return stmt.all() as Session[];
   }
 
-  findByStatus(status: 'running' | 'stopped'): Session[] {
+  findByStatus(status: SessionStatus): Session[] {
     const stmt = this.db.prepare('SELECT * FROM sessions WHERE status = ?');
     return stmt.all(status) as Session[];
   }
 
-  findRunningByName(name: string): Session | undefined {
-    const stmt = this.db.prepare('SELECT * FROM sessions WHERE name = ? AND status = ?');
-    return stmt.get(name, 'running') as Session | undefined;
+  findByStatuses(statuses: SessionStatus[]): Session[] {
+    if (statuses.length === 0) {
+      return [];
+    }
+
+    const placeholders = statuses.map(() => '?').join(', ');
+    const stmt = this.db.prepare(`SELECT * FROM sessions WHERE status IN (${placeholders})`);
+    return stmt.all(...statuses) as Session[];
   }
 
-  updateStatus(id: string, status: 'running' | 'stopped'): void {
+  findRunningByName(name: string): Session | undefined {
+    const stmt = this.db.prepare(`
+      SELECT * FROM sessions
+      WHERE name = ?
+        AND status IN ('running', 'stopping')
+    `);
+    return stmt.get(name) as Session | undefined;
+  }
+
+  updateStatus(id: string, status: SessionStatus): void {
     const stmt = this.db.prepare(`
       UPDATE sessions
       SET status = ?, updated_at = ?
       WHERE id = ?
     `);
     stmt.run(status, new Date().toISOString(), id);
+  }
+
+  markStopped(id: string): void {
+    const stmt = this.db.prepare(`
+      UPDATE sessions
+      SET status = 'stopped', active_count = 0, updated_at = ?
+      WHERE id = ?
+    `);
+    stmt.run(new Date().toISOString(), id);
   }
 
   updateActiveCount(devid: string, activeCount: number, lastDisconnectAt: string | null): void {

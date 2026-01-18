@@ -42,15 +42,15 @@ export class CleanupJob {
     const cutoffTime = new Date(Date.now() - 30 * 60 * 1000).toISOString();
     const staleSessions = this.sessionRepo.findStaleContainers(cutoffTime);
     const onlineDevids = await this.fetchOnlineDevids();
-    const runningSessions = this.sessionRepo.findByStatus('running');
+    const activeSessions = this.sessionRepo.findByStatuses(['running', 'stopping']);
 
-    const targets = new Map<string, typeof runningSessions[number]>();
+    const targets = new Map<string, typeof activeSessions[number]>();
     for (const session of staleSessions) {
       targets.set(session.id, session);
     }
 
     if (onlineDevids) {
-      for (const session of runningSessions) {
+      for (const session of activeSessions) {
         if (!onlineDevids.has(session.devid)) {
           targets.set(session.id, session);
         }
@@ -68,7 +68,7 @@ export class CleanupJob {
           await this.dockerClient.stopContainer(session.container_id);
         }
 
-        this.sessionRepo.updateStatus(session.id, 'stopped');
+        this.sessionRepo.markStopped(session.id);
         console.log(`Session ${session.id} marked as stopped`);
       } catch (error) {
         console.error(`Failed to stop container for session ${session.id}:`, error);

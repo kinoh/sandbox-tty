@@ -53,7 +53,7 @@ export function createEventsRouter(sessionRepo: SessionRepository): Router {
         return;
       }
 
-      if (session.status !== 'running') {
+      if (session.status !== 'running' && session.status !== 'stopping') {
         console.warn(`Logout event for stopped session: ${devid}`);
         res.status(400).json({ error: 'Session is not running' });
         return;

@@ -2,7 +2,7 @@ interface Session {
   id: string;
   name: string;
   devid: string;
-  status: 'running' | 'stopped';
+  status: 'running' | 'stopping' | 'stopped';
   active_count: number;
   last_disconnect_at: string | null;
   created_at: string;
@@ -13,7 +13,7 @@ interface CreateSessionResponse {
   id: string;
   name: string;
   devid: string;
-  status: 'running' | 'stopped';
+  status: 'running' | 'stopping' | 'stopped';
   connect_url: string;
   active_count: number;
   last_disconnect_at: string | null;
@@ -68,7 +68,11 @@ function showError(message: string): void {
 }
 
 function renderSession(session: Session): string {
-  const statusClass = session.status === 'running' ? 'status-running' : 'status-stopped';
+  const statusClass = session.status === 'running'
+    ? 'status-running'
+    : session.status === 'stopping'
+      ? 'status-stopping'
+      : 'status-stopped';
   const connectUrl = `/rtty/${session.devid}`;
 
   return `
@@ -86,6 +90,8 @@ function renderSession(session: Session): string {
         ${session.status === 'running' ? `
           <button class="btn-connect" onclick="window.open('${connectUrl}', '_blank')">Connect</button>
           <button class="btn-stop" onclick="handleStop('${session.id}')">Stop</button>
+        ` : session.status === 'stopping' ? `
+          <span class="status-note">Stopping...</span>
         ` : ''}
       </div>
     </div>
@@ -102,8 +108,19 @@ async function renderSessions(): Promise<void> {
   try {
     const sessions = await fetchSessions();
     const orderedSessions = [...sessions].sort((a, b) => {
-      if (a.status !== b.status) {
-        return a.status === 'running' ? -1 : 1;
+      const statusRank = (status: Session['status']): number => {
+        if (status === 'running') {
+          return 0;
+        }
+        if (status === 'stopping') {
+          return 1;
+        }
+        return 2;
+      };
+
+      const statusDiff = statusRank(a.status) - statusRank(b.status);
+      if (statusDiff !== 0) {
+        return statusDiff;
       }
 
       const createdA = Date.parse(a.created_at);

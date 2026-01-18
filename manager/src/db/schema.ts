@@ -1,11 +1,13 @@
 import Database from 'better-sqlite3';
 
+export type SessionStatus = 'running' | 'stopping' | 'stopped';
+
 export interface Session {
   id: string;
   name: string;
   devid: string;
   container_id: string | null;
-  status: 'running' | 'stopped';
+  status: SessionStatus;
   active_count: number;
   last_disconnect_at: string | null;
   created_at: string;

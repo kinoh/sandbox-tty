@@ -23,8 +23,8 @@ export class ResourceAdmission {
 
     // Check memory admission
     const memInfo = await this.getMemInfo();
-    const runningSessions = this.sessionRepo.findByStatus('running');
-    const currentMemReservation = runningSessions.reduce((acc, session) => {
+    const activeSessions = this.sessionRepo.findByStatuses(['running', 'stopping']);
+    const currentMemReservation = activeSessions.reduce((acc, session) => {
       // Assume all running containers have 1g memory (could be extracted from container_id metadata)
       return acc + (1024 * 1024 * 1024);
     }, 0);

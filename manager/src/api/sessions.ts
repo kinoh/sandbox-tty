@@ -146,13 +146,26 @@ export function createSessionsRouter(
         return;
       }
 
-      if (session.container_id) {
-        await dockerClient.stopContainer(session.container_id);
+      if (session.status === 'stopping') {
+        res.json({ status: 'stopping' });
+        return;
       }
 
-      sessionRepo.updateStatus(id, 'stopped');
+      sessionRepo.updateStatus(id, 'stopping');
+      res.json({ status: 'stopping' });
 
-      res.json({ status: 'stopped' });
+      void (async () => {
+        try {
+          if (session.container_id) {
+            await dockerClient.stopContainer(session.container_id);
+          }
+
+          sessionRepo.markStopped(id);
+        } catch (error) {
+          console.error(`Failed to stop session ${id}:`, error);
+          sessionRepo.updateStatus(id, 'running');
+        }
+      })();
     } catch (error) {
       console.error(`Failed to stop session ${req.params.id}:`, error);
       res.status(500).json({ error: 'Failed to stop session' });
