@@ -91,7 +91,14 @@ export function createSessionsRouter(
             network: config.containerNetwork,
             memory: '1g',
             cpus: '1',
-            pidsLimit: 1024
+            pidsLimit: 1024,
+            mounts: [
+              {
+                Source: 'claude-storage',
+                Target: '/var/lib/claude-storage',
+                Type: 'volume'
+              }
+            ]
           });
 
           sessionRepo.updateContainerId(id, containerId);

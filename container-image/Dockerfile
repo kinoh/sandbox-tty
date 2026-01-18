@@ -29,6 +29,8 @@ RUN apt-get update && \
     login \
     libssl3 \
     libev4 \
+    git \
+    nano \
     && rm -rf /var/lib/apt/lists/*
 
 # Copy rtty binary from builder
@@ -45,6 +47,15 @@ RUN chmod +x /usr/local/bin/login
 # Ensure login shells set a usable TERM
 COPY container-image/term.sh /etc/profile.d/term.sh
 RUN chmod 644 /etc/profile.d/term.sh
+
+# Additional setup
+USER sandbox
+RUN curl -fsSL https://claude.ai/install.sh | bash && \
+    rm -rf /home/sandbox/.claude /home/sandbox/.claude.json && \
+    ln -s /var/lib/claude-storage/.claude /home/sandbox/.claude && \
+    ln -s /var/lib/claude-storage/.claude.json /home/sandbox/.claude.json
+
+COPY container-image/repo /home/sandbox/repo
 
 # Ensure /usr/local/bin is first in PATH
 ENV PATH=/usr/local/bin:$PATH

@@ -12,6 +12,7 @@ export interface ContainerConfig {
   memory: string;
   cpus: string;
   pidsLimit: number;
+  mounts: Array<{ Source: string; Target: string; Type: 'bind' | 'volume' }>;
 }
 
 export class DockerClient {
@@ -30,7 +31,7 @@ export class DockerClient {
         '-h', config.rttyHost,
         '-p', String(config.rttyPort),
         '-t', config.rttyToken,
-        '-f', config.user
+        '-f', config.user,
       ],
       Env: [
         `RTTY_DEVID=${config.devid}`,
@@ -42,7 +43,8 @@ export class DockerClient {
         NanoCpus: this.parseCpus(config.cpus),
         PidsLimit: config.pidsLimit,
         AutoRemove: false,
-        RestartPolicy: { Name: 'unless-stopped' }
+        RestartPolicy: { Name: 'unless-stopped' },
+        Mounts: config.mounts
       }
     });
 
