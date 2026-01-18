@@ -1,4 +1,4 @@
-FROM ubuntu:22.04 AS builder
+FROM ubuntu:26.04 AS builder
 
 # Install build dependencies
 RUN apt-get update && \
@@ -19,7 +19,7 @@ RUN git clone --depth 1 --branch v9.0.4 --recurse-submodules https://github.com/
     cmake .. && \
     make
 
-FROM ubuntu:22.04
+FROM ubuntu:26.04
 
 # Install runtime dependencies
 RUN apt-get update && \
