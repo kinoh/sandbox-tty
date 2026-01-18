@@ -15,10 +15,6 @@ curl -sf -o /dev/null -X POST "$MANAGER_URL/events/login" \
   -H "Content-Type: application/json" \
   -d "{\"devid\":\"$DEVID\"}" || true
 
-if [[ -z "${TERM:-}" || "${TERM}" == "dumb" ]]; then
-  export TERM="xterm-256color"
-fi
-
 # Function to notify logout
 notify_logout() {
   curl -sf -o /dev/null -X POST "$MANAGER_URL/events/logout" \

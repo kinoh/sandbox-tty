@@ -42,6 +42,10 @@ RUN useradd -m -s /bin/bash sandbox
 COPY login-wrapper/login /usr/local/bin/login
 RUN chmod +x /usr/local/bin/login
 
+# Ensure login shells set a usable TERM
+COPY container-image/term.sh /etc/profile.d/term.sh
+RUN chmod 644 /etc/profile.d/term.sh
+
 # Ensure /usr/local/bin is first in PATH
 ENV PATH=/usr/local/bin:$PATH
 
