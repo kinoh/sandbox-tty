@@ -82,8 +82,8 @@ function renderSession(session: Session): string {
         <div class="session-meta">
           <span class="status-badge ${statusClass}">${session.status}</span>
           <span>DevID: ${session.devid}</span>
-          <span>Active: ${session.active_count}</span>
-          ${session.last_disconnect_at ? `<span>Last disconnect: ${new Date(session.last_disconnect_at).toLocaleString()}</span>` : ''}
+          | <span>Active: ${session.active_count}</span>
+          ${session.last_disconnect_at ? `| <span>Last disconnect: ${new Date(session.last_disconnect_at).toLocaleString()}</span>` : ''}
         </div>
       </div>
       <div class="session-actions">
