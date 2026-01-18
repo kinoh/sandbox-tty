@@ -28,4 +28,18 @@ notify_logout() {
 trap notify_logout EXIT
 
 # Execute actual login with all arguments
-exec /bin/login "$@"
+username=""
+
+for ((i = 1; i <= $#; i++)); do
+  if [[ "${!i}" == "-f" && $((i + 1)) -le $# ]]; then
+    next=$((i + 1))
+    username="${!next}"
+    break
+  fi
+done
+
+if [[ -n "$username" ]]; then
+  su -l "$username"
+else
+  /bin/login "$@"
+fi
